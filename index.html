@@ -61,3 +61,81 @@
 
 <script async="" src="./Вебсайт 2_files/hud" data-nf-variant="public" data-netlify-site-id="740c65fb-2eef-4332-9251-04e5e05017d2" data-app-host="app.netlify.com" data-account-tier="free"></script>
 <iframe id="nl-badge-frame" title="Powered by Netlify" style="position: fixed; bottom: 0px; right: 0px; border: 0px; margin: 0px; padding: 0px; background: none; color-scheme: dark; z-index: 2147483645; width: 197px; height: 64px; clip-path: path(&quot;M 3 3 H 184 V 51 H 3 Z&quot;);" data-nl-ready="1" src="./Вебсайт 2_files/saved_resource.html"></iframe></body></html>
+<script>
+window.addEventListener("load", function () {
+  var btns = Array.from(document.querySelectorAll("button"));
+
+  // 1. Смена темы (день / ночь)
+  var themeBtn = btns.find(function (b) { return (b.getAttribute("aria-label") || "").indexOf("тему") !== -1; });
+  if (themeBtn) {
+    themeBtn.onclick = function () {
+      var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      var next = isDark ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      var wrap = document.querySelector(".themed");
+      if (wrap) wrap.setAttribute("data-theme", next);
+    };
+  }
+
+  // 2. Кнопка «Получи карту»
+  var cardBtn = btns.find(function (b) { return b.textContent.indexOf("Получи карту") !== -1 || b.textContent.indexOf("Скрыть") !== -1; });
+  if (cardBtn) {
+    var levels = cardBtn.nextElementSibling;
+    cardBtn.onclick = function () {
+      var opened = levels.style.maxHeight && levels.style.maxHeight !== "0px";
+      if (opened) {
+        levels.style.maxHeight = "0px";
+        levels.style.opacity = "0";
+        levels.style.marginTop = "0px";
+        cardBtn.textContent = "Получи карту";
+      } else {
+        levels.style.maxHeight = "240px";
+        levels.style.opacity = "1";
+        levels.style.marginTop = "24px";
+        cardBtn.textContent = "Скрыть условия";
+      }
+    };
+  }
+
+  // 3. Переключатель «Шаверма / Закуски»
+  var btnSh = btns.find(function (b) { return b.textContent.trim() === "Шаверма"; });
+  var btnSn = btns.find(function (b) { return b.textContent.trim() === "Закуски"; });
+  var grid = document.querySelector("#menu .grid");
+  if (btnSh && btnSn && grid) {
+    var shHTML = grid.innerHTML;
+    var snHTML = [
+      ["Картофель Фри", "порция", "150₽"],
+      ["Батат Фри", "порция", "220₽"],
+      ["Соус", "авторский", "50₽"]
+    ].map(function (item) {
+      return '<article class="flex items-center justify-between gap-4 rounded-2xl border border-[rgb(var(--ink)/0.1)] bg-[rgb(var(--surface))] p-5"><div ><h3 class="text-base">' + item[0] + '</h3><p class="mt-1 text-xs text-[rgb(var(--ink)/0.65)]">' + item[1] + '</p></div><div class="flex shrink-0 items-center gap-3"><span class="text-lg font-bold">' + item[2] + '</span><button class="js-add rounded-full border border-[rgb(var(--ink)/0.2)] p-2.5">+</button></div></article>';
+    }).join("");
+
+    var pill = btnSh.parentElement.querySelector(".tab-pill");
+    btnSn.onclick = function () {
+      grid.innerHTML = snHTML;
+      if (pill) pill.style.transform = "translateX(100%)";
+      btnSn.style.color = "rgb(var(--bg))";
+      btnSh.style.color = "rgb(var(--ink) / 0.7)";
+    };
+    btnSh.onclick = function () {
+      grid.innerHTML = shHTML;
+      if (pill) pill.style.transform = "translateX(0)";
+      btnSh.style.color = "rgb(var(--bg))";
+      btnSn.style.color = "rgb(var(--ink) / 0.7)";
+    };
+  }
+
+  // 4. Счётчик корзины на всех кнопках «+»
+  var count = 0;
+  var badge = document.querySelector("header span.rounded-full");
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    if ((b.getAttribute("aria-label") || "").indexOf("Добавить") !== -1 || b.classList.contains("js-add")) {
+      count++;
+      if (badge) badge.lastChild.textContent = " " + count;
+    }
+  });
+});
+</script>
