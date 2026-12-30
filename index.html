@@ -145,3 +145,9 @@ document.querySelectorAll('a[href*="netlify.app"]').forEach(function (a) {
   if (hash) a.setAttribute('href', '#' + hash);
 });
 </script>
+<script>
+document.querySelectorAll('a[href*="netlify.app"]').forEach(function (a) {
+  var hash = a.href.split('#')[1];
+  if (hash) a.setAttribute('href', '#' + hash);
+});
+</script>
